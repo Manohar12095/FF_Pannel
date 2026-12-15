@@ -29,13 +29,17 @@ The pack is implemented end to end and both gates pass on this machine (2026-12-
 
 | Gate | Command | Result |
 |---|---|---|
-| Android | `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` | `BUILD SUCCESSFUL`, `DomainRulesTest` 15/15, lint `0 errors, 79 warnings` |
-| Android release | `cd android && ./gradlew :app:assembleRelease` | `BUILD SUCCESSFUL`, R8 APK **1.78 MB** (budget ≤ 15 MB) |
+| Android | `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` | `BUILD SUCCESSFUL`, 21/21 unit tests (`DomainRulesTest` 15, `OverlayBridgeTest` 6), lint `0 errors, 78 warnings` |
+| Android release | `cd android && ./gradlew :app:assembleRelease` | `BUILD SUCCESSFUL`, R8 APK **1.80 MB** (budget ≤ 15 MB) |
 | Backend | `cd backend && npm run typecheck && npm test && npm run build` | `TYPECHECK_EXIT=0`, `6 passed / 43 passed`, `BUILD_EXIT=0` |
 | Backend smoke | `node scripts/smoke.mjs http://127.0.0.1:4000` | create admin → login → key → activate → validate → disable → `403 KEY_DISABLED`, `SMOKE_EXIT=0` |
 
 Windows helpers: `android\gate.cmd`, `android\release.cmd`, `backend\verify.cmd`. The Gradle wrapper is committed, so
-`./gradlew` (or `gradlew.bat`) works without a local Gradle install.
+`./gradlew` (or `gradlew.bat`) works without a local Gradle install; the Gradle configuration cache is enabled, so a
+second run of a gate skips configuration.
+
+What the performance pass changed (per-frame allocations in the drag path, per-frame recomposition in the training
+game, cold-start disk work, overlay cold start, haptics) is listed in `docs/PERF.md`.
 
 The overlay itself still needs a real phone; see "Needs device test" in the final report / `docs/BUILD_PLAN.md`
 (D1–D23). Choices that were not fixed by the docs are one line each in `docs/DECISIONS.md`.

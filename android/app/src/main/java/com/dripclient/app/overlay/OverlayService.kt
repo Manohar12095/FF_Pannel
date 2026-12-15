@@ -62,6 +62,10 @@ class OverlayService : Service() {
     private lateinit var geo: OverlayGeometryStore
     private val owner = OverlayLifecycleOwner()
 
+    // Reused by every gesture frame (no allocation while dragging).
+    private val metrics = DisplayMetrics()
+    private val screenSize = Point()
+
     private val container by lazy { (application as DripApp).container }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -70,6 +74,7 @@ class OverlayService : Service() {
     private val presetNameState = mutableStateOf<String?>(null)
 
     private var autoCollapseJob: Job? = null
+    private var observesPresets = false
 
     private var bubble: BubbleView? = null
     private var bubbleLp: WindowManager.LayoutParams? = null
@@ -99,6 +104,7 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        refreshScreen()
         geo = OverlayGeometryStore(this)
         owner.start()
         createChannel()
@@ -140,6 +146,15 @@ class OverlayService : Service() {
         scope.launch {
             container.settingsRepository.settings.collect { panelTextState.value = it }
         }
+    }
+
+    /**
+     * The preset name is only shown inside the panel. Starting this collector with the bubble would
+     * open Room during the bubble-only cold start, so it waits for the first panel.
+     */
+    private fun ensurePresetObserver() {
+        if (observesPresets) return
+        observesPresets = true
         scope.launch {
             container.presetRepository.observeAll().collect { presets ->
                 presetNameState.value = presets.firstOrNull { it.isActive }?.name
@@ -163,6 +178,7 @@ class OverlayService : Service() {
 
     private fun applyPanelConfig(config: OverlayConfig) {
         panelLp?.let { lp ->
+            if (lp.alpha == config.panelOpacity) return
             lp.alpha = config.panelOpacity
             panel?.let { safeUpdate(it, lp) }
         }
@@ -178,6 +194,7 @@ class OverlayService : Service() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        refreshScreen()
         bubbleLp?.let { lp -> restoreBubble(lp); bubble?.let { safeUpdate(it, lp) } }
         panelLp?.let { lp ->
             if (panelMaximized.value) applyMaximizedBounds(lp) else restorePanel(lp)
@@ -265,6 +282,7 @@ class OverlayService : Service() {
 
     private fun showPanel() {
         if (panel != null) return
+        ensurePresetObserver()
         val s = screen()
         val o = orient()
         val land = s.x > s.y
@@ -486,11 +504,15 @@ class OverlayService : Service() {
             return
         }
         val box = dp(config.sizeDp + 8)
+        val targetAlpha = min(config.opacity, MAX_UNTOUCHABLE_ALPHA)
         val existing = crosshair
         val existingLp = crosshairLp
         if (existing != null && existingLp != null) {
+            if (existing.config == config && existingLp.width == box && existingLp.alpha == targetAlpha) {
+                return   // nothing changed: do not force another relayout of the crosshair window
+            }
             existingLp.width = box; existingLp.height = box
-            existingLp.alpha = min(config.opacity, MAX_UNTOUCHABLE_ALPHA)
+            existingLp.alpha = targetAlpha
             existing.config = config
             positionCrosshair(existingLp, config)
             safeUpdate(existing, existingLp)
@@ -552,11 +574,20 @@ class OverlayService : Service() {
     }
 
     @Suppress("DEPRECATION")
+    private fun refreshScreen() {
+        val manager = getSystemService(DISPLAY_SERVICE) as DisplayManager
+        val display = manager.getDisplay(Display.DEFAULT_DISPLAY) ?: return
+        display.getRealMetrics(metrics)
+        screenSize.set(metrics.widthPixels, metrics.heightPixels)
+    }
+
+    /**
+     * Cached real display size. Gestures call this on every ACTION_MOVE, so it must not allocate or
+     * look up the display again (docs/PERF.md: smooth 60 fps drag). Refreshed on config change.
+     */
     private fun screen(): Point {
-        val dm = DisplayMetrics()
-        val display = (getSystemService(DISPLAY_SERVICE) as DisplayManager).getDisplay(Display.DEFAULT_DISPLAY)
-        display.getRealMetrics(dm)
-        return Point(dm.widthPixels, dm.heightPixels)
+        if (screenSize.x == 0 || screenSize.y == 0) refreshScreen()
+        return screenSize
     }
 
     private fun orient(): String = screen().let { if (it.x > it.y) "l" else "p" }

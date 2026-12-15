@@ -28,6 +28,14 @@ class LicenseRepository(
     private val _state = MutableStateFlow<LicenseState>(LicenseState.Unlicensed())
     val state: StateFlow<LicenseState> = _state.asStateFlow()
 
+    /**
+     * False until the stored snapshot has been read at least once. "Not loaded yet" must never be
+     * treated as "not licensed": that would flash the activation screen and stop the overlay on a
+     * cold start. The UI shows a blank frame and the overlay waits for the first real config.
+     */
+    private val _ready = MutableStateFlow(false)
+    val ready: StateFlow<Boolean> = _ready.asStateFlow()
+
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
@@ -36,7 +44,16 @@ class LicenseRepository(
 
     /** Reads the stored snapshot and derives the state. Safe to call on every screen resume. */
     suspend fun refresh() {
-        _state.value = LicenseRules.derive(snapshotOf(settings.current()), clock.nowEpochSeconds())
+        try {
+            _state.value = LicenseRules.derive(snapshotOf(settings.current()), clock.nowEpochSeconds())
+        } finally {
+            _ready.value = true
+        }
+    }
+
+    /** Used when the very first refresh fails: the UI must leave the loading state anyway. */
+    fun markReady() {
+        _ready.value = true
     }
 
     /** Re-validates only when the 12 h window has passed (docs/ARCHITECTURE.md 6). */

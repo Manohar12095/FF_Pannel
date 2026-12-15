@@ -1,9 +1,13 @@
 package com.dripclient.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -33,6 +37,7 @@ import com.dripclient.app.ui.screens.ProgressScreen
 import com.dripclient.app.ui.screens.SafetyScreen
 import com.dripclient.app.ui.screens.SettingsScreen
 import com.dripclient.app.ui.screens.TrainingScreen
+import com.dripclient.app.ui.theme.DripColors
 import com.dripclient.app.ui.theme.DripTheme
 
 /**
@@ -47,12 +52,18 @@ fun DripAppRoot(
 ) {
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(Settings.DEFAULT)
     val license by container.licenseRepository.state.collectAsStateWithLifecycle(LicenseState.Unlicensed())
+    val licenseReady by container.licenseRepository.ready.collectAsStateWithLifecycle(false)
 
     DripTheme(
         accent = Color(settings.accent.argb),
         reduceMotion = settings.reduceMotion,
         fontScale = settings.fontScale,
     ) {
+        // One blank frame instead of flashing the activation screen on every cold start.
+        if (!licenseReady) {
+            Box(Modifier.fillMaxSize().background(DripColors.Black))
+            return@DripTheme
+        }
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route

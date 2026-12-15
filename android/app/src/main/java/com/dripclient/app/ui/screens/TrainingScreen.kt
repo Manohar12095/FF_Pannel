@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,7 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -89,6 +91,9 @@ fun TrainingScreen(
     var phase by remember { mutableStateOf(Phase.Idle) }
     var paused by remember { mutableStateOf(false) }
     var remainingMs by remember { mutableLongStateOf(SESSION_MS) }
+    // Updated every frame but read only inside drawBehind, so it invalidates the 3 dp bar instead of
+    // recomposing the screen (docs/PERF.md: no work per frame in the mini-game).
+    val barProgress = remember { mutableFloatStateOf(1f) }
     var target by remember { mutableStateOf<Target?>(null) }
     val reactions = remember { mutableListOf<Int>() }
     var misses by remember { mutableStateOf(0) }
@@ -100,6 +105,7 @@ fun TrainingScreen(
         phase = Phase.Idle
         paused = false
         remainingMs = SESSION_MS
+        barProgress.floatValue = 1f
         target = null
         reactions.clear()
         misses = 0
@@ -139,12 +145,22 @@ fun TrainingScreen(
     LaunchedEffect(phase, paused, activeDifficulty) {
         if (phase != Phase.Running || paused) return@LaunchedEffect
         var lastFrame = withFrameNanos { it }
+        var leftMs = remainingMs
+        var shownSeconds = ((leftMs + 999) / 1000).toInt()
         while (true) {
             val frame = withFrameNanos { it }
             val deltaMs = ((frame - lastFrame) / 1_000_000L).coerceAtLeast(0L)
             lastFrame = frame
-            remainingMs = (remainingMs - deltaMs).coerceAtLeast(0L)
-            if (remainingMs <= 0L) {
+            leftMs = (leftMs - deltaMs).coerceAtLeast(0L)
+            barProgress.floatValue = leftMs / SESSION_MS.toFloat()
+            val seconds = ((leftMs + 999) / 1000).toInt()
+            if (seconds != shownSeconds) {
+                shownSeconds = seconds
+                remainingMs = leftMs   // one state write per second, not per frame
+            }
+            if (leftMs <= 0L) {
+                remainingMs = 0L
+                barProgress.floatValue = 0f
                 finish()
                 return@LaunchedEffect
             }
@@ -159,6 +175,8 @@ fun TrainingScreen(
             }
         }
     }
+
+    val liveScore = remember(reactions.size, misses) { ScoreCalculator.score(reactions.toList(), misses) }
 
     ScreenScaffold(title = stringResource(R.string.training_title), onBack = onBack) {
         DripHelper(stringResource(R.string.training_helper))
@@ -186,7 +204,7 @@ fun TrainingScreen(
             )
             Metric(
                 label = stringResource(R.string.training_score),
-                value = ScoreCalculator.score(reactions.toList(), misses).toString(),
+                value = liveScore.toString(),
                 modifier = Modifier.weight(1f),
             )
             Metric(
@@ -265,13 +283,16 @@ fun TrainingScreen(
                 )
             }
             if (phase == Phase.Running && !paused) {
-                val progress = (remainingMs.toFloat() / SESSION_MS).coerceIn(0f, 1f)
+                val accent = LocalDripAccent.current
                 Box(
                     Modifier
                         .align(Alignment.TopStart)
-                        .fillMaxWidth(progress)
+                        .fillMaxWidth()
                         .height(3.dp)
-                        .background(LocalDripAccent.current),
+                        .drawBehind {
+                            val width = size.width * barProgress.floatValue
+                            if (width > 0f) drawRect(accent, size = Size(width, size.height))
+                        },
                 )
             }
         }
@@ -287,6 +308,7 @@ fun TrainingScreen(
                     result = null
                     isNewBest = false
                     remainingMs = SESSION_MS
+                    barProgress.floatValue = 1f
                     paused = false
                     phase = Phase.Running
                     target = newTarget(activeDifficulty)
@@ -394,6 +416,3 @@ private fun newTarget(difficulty: TrainingDifficulty): Target {
         spawnedAtMs = SystemClock.elapsedRealtime(),
     )
 }
-
-@Suppress("unused")
-private val unusedOffsets = Offset.Zero

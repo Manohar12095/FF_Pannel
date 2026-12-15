@@ -8,6 +8,6 @@ class DripApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container.startBackgroundWork()
+        container.onAppStart()
     }
 }

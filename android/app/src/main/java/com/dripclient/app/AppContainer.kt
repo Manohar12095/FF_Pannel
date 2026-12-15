@@ -30,6 +30,9 @@ import kotlinx.coroutines.launch
 /**
  * Manual dependency container (no Hilt/kapt, docs/ARCHITECTURE.md 1).
  * One instance per process, owned by [DripApp]; the Activity and the overlay service share it.
+ *
+ * Everything that touches the disk (Room, WorkManager, the receipt asset) is created lazily so that a
+ * cold start only pays for DataStore + the license snapshot, not the whole app (docs/PERF.md).
  */
 class AppContainer(private val context: Context) {
 
@@ -43,36 +46,56 @@ class AppContainer(private val context: Context) {
 
     val clock: Clock = SystemClock
     val settingsRepository = SettingsRepository(dataStore)
-    val database: DripDatabase = DripDatabase.build(appContext)
 
-    val presetRepository = PresetRepository(database.presetDao(), settingsRepository, clock)
-    val matchRepository = MatchRepository(database.matchDao(), clock)
-    val trainingRepository = TrainingRepository(database.trainingSessionDao(), clock)
-    val lessonRepository = LessonRepository(database.lessonProgressDao())
-    val guideRepository = GuideRepository(appContext)
+    /** Room opens on first query, never during Application.onCreate. */
+    val database: DripDatabase by lazy { DripDatabase.build(appContext) }
 
-    private val secureStore = SecureStore(appContext)
-    val receiptVerifier = ReceiptVerifier(readReceiptPublicKey())
-    private val licenseApi = LicenseApi(BuildConfig.API_BASE_URL)
+    val presetRepository by lazy { PresetRepository(database.presetDao(), settingsRepository, clock) }
+    val matchRepository by lazy { MatchRepository(database.matchDao(), clock) }
+    val trainingRepository by lazy { TrainingRepository(database.trainingSessionDao(), clock) }
+    val lessonRepository by lazy { LessonRepository(database.lessonProgressDao()) }
+    val guideRepository by lazy { GuideRepository(appContext) }
 
-    val licenseRepository = LicenseRepository(
-        settings = settingsRepository,
-        api = licenseApi,
-        secureStore = secureStore,
-        verifier = receiptVerifier,
-        clock = clock,
-        appVersionCode = BuildConfig.VERSION_CODE,
-        deviceLabel = deviceLabel(),
-    )
+    private val secureStore by lazy { SecureStore(appContext) }
+    val receiptVerifier by lazy { ReceiptVerifier(readReceiptPublicKey()) }
+    private val licenseApi by lazy { LicenseApi(BuildConfig.API_BASE_URL) }
 
-    val overlaySettings = OverlaySettingsBridge(settingsRepository, licenseRepository.state)
+    val licenseRepository by lazy {
+        LicenseRepository(
+            settings = settingsRepository,
+            api = licenseApi,
+            secureStore = secureStore,
+            verifier = receiptVerifier,
+            clock = clock,
+            appVersionCode = BuildConfig.VERSION_CODE,
+            deviceLabel = deviceLabel(),
+        )
+    }
 
-    fun startBackgroundWork() {
+    val overlaySettings: OverlaySettingsBridge by lazy {
+        OverlaySettingsBridge(settingsRepository, licenseRepository.state, licenseRepository.ready)
+    }
+
+    /**
+     * Called once per process from [DripApp]. The license snapshot is read off the main thread and the
+     * periodic worker is scheduled on IO, so the first frame is not blocked by disk or WorkManager init.
+     */
+    fun onAppStart() {
         scope.launch {
-            licenseRepository.refresh()
-            licenseRepository.revalidateIfNeeded()
+            try {
+                licenseRepository.revalidateIfNeeded()
+            } catch (error: Exception) {
+                Log.w("DripLicense", "initial license refresh failed", error)
+                licenseRepository.markReady()
+            }
         }
-        LicenseWorker.schedule(appContext)
+        scope.launch(Dispatchers.IO) {
+            try {
+                LicenseWorker.schedule(appContext)
+            } catch (error: Exception) {
+                Log.w("DripLicense", "could not schedule the re-validation worker", error)
+            }
+        }
     }
 
     /** Called from MainActivity.onResume: cheap state refresh, no network unless the window passed. */

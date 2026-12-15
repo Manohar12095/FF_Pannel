@@ -38,3 +38,13 @@ One line per technical decision that is not spelled out in `docs/`. Newest last.
     gate, and the human adds their own keystore before shipping.
 18. On this slow Windows host the Gradle test worker can miss its 120 s connect window when other tasks build in
     parallel, so `android/gate.cmd` and `android/build.cmd` pass `--no-parallel --max-workers=1`.
+19. License state has an explicit `ready` flag: until the stored snapshot has been read, neither the UI nor the overlay
+    treats the license as "unlicensed". Without it every cold start flashed the activation screen and the overlay could
+    stop itself before its first config arrived.
+20. `AppContainer` creates Room, WorkManager and the receipt asset lazily and schedules the 12 h worker on IO, so
+    `Application.onCreate` no longer blocks the first frame. The preset-name Room flow starts with the first panel, not
+    with the bubble.
+21. Gradle configuration cache is on (`org.gradle.configuration-cache=true`, problems fail the build): configuration
+    alone takes ~5 min on this host, and it is unchanged between runs.
+22. The training mini-game writes the countdown state once per visible second and moves the smooth progress bar to
+    `drawBehind`, so a running session no longer recomposes the whole screen 60 times a second.
