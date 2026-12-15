@@ -1,144 +1,293 @@
-# DRIP CLIENT V1.7 — project pack for OpenCode
+# DRIP CLIENT V1.7
 
-A premium **floating gaming companion** for Android with a Free Fire–inspired look (black + neon purple).
-A purple bubble floats above other apps. Tap it and a compact, draggable, resizable control panel opens.
-Behind the panel: sensitivity reference presets, an aim-training mini-game, practice guides, a crosshair
-overlay, a personal stats logbook, and an admin-managed license-key system with a secure backend.
+A premium **floating gaming companion for Android** (black + neon purple). A purple bubble floats above other
+apps; tap it and a compact, draggable, resizable panel opens with everything the app offers — sensitivity
+reference presets, an aim-training mini-game, practice guides, an optional crosshair overlay, a player/matches
+logbook and a licensed feature set backed by this repository's own Node + SQLite server.
 
-It is a **companion**. It never touches the game: no injection, no memory reading, no enemy tracking,
-no anti-cheat bypass. Read `docs/GUARDRAILS.md` before anything else.
+It is a **companion, never a game modification**. It draws its own Android overlay windows and stores what you
+type. It does not read, touch, hook, capture or automate Free Fire or any other game.
+Read [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) — that document is binding.
 
----
-
-## Three things to know before you start
-
-1. **Android only.** iOS does not let an app draw above other apps. "All mobile devices" in this pack means
-   Android 8.0+ (API 26+), phones and tablets, portrait and landscape.
-2. **Reference screenshot.** No screenshot reached me when this pack was written, so layout details come from
-   your written spec. Save your screenshot as `docs/reference/reference.png` and attach it to your first
-   OpenCode message so it can match the compact layout.
-3. **Starter code is uncompiled.** I could not run an Android build while writing this. Files in `starter/` are
-   reference code. OpenCode must compile, fix and test them using the gate commands below. The overlay code
-   also needs a real phone to verify; an emulator is not enough.
+> **Platform:** Android 8.0+ (API 26+), phones and tablets, portrait and landscape. iOS cannot run this:
+> drawing above other apps is not permitted there.
 
 ---
 
-## Build status (implemented)
+## Build status
 
-The pack is implemented end to end and both gates pass on this machine (2026-12-15):
+Both gates pass on this repository (last verified 2026-12-15):
 
 | Gate | Command | Result |
 |---|---|---|
-| Android | `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` | `BUILD SUCCESSFUL`, 21/21 unit tests (`DomainRulesTest` 15, `OverlayBridgeTest` 6), lint `0 errors, 78 warnings` |
+| Android | `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` | `BUILD SUCCESSFUL`, **21/21** unit tests, lint `0 errors, 78 warnings` |
 | Android release | `cd android && ./gradlew :app:assembleRelease` | `BUILD SUCCESSFUL`, R8 APK **1.80 MB** (budget ≤ 15 MB) |
-| Backend | `cd backend && npm run typecheck && npm test && npm run build` | `TYPECHECK_EXIT=0`, `6 passed / 43 passed`, `BUILD_EXIT=0` |
-| Backend smoke | `node scripts/smoke.mjs http://127.0.0.1:4000` | create admin → login → key → activate → validate → disable → `403 KEY_DISABLED`, `SMOKE_EXIT=0` |
+| Backend | `cd backend && npm run typecheck && npm test && npm run build` | typecheck 0, **6 files / 43 tests passed**, build 0 |
+| Backend smoke | `node scripts/smoke.mjs http://127.0.0.1:8787` | create admin → login → key → activate → validate → disable → `403 KEY_DISABLED`, `SMOKE_EXIT=0` |
 
-Windows helpers: `android\gate.cmd`, `android\release.cmd`, `backend\verify.cmd`. The Gradle wrapper is committed, so
-`./gradlew` (or `gradlew.bat`) works without a local Gradle install; the Gradle configuration cache is enabled, so a
-second run of a gate skips configuration.
-
-What the performance pass changed (per-frame allocations in the drag path, per-frame recomposition in the training
-game, cold-start disk work, overlay cold start, haptics) is listed in `docs/PERF.md`.
-
-The overlay itself still needs a real phone; see "Needs device test" in the final report / `docs/BUILD_PLAN.md`
-(D1–D23). Choices that were not fixed by the docs are one line each in `docs/DECISIONS.md`.
+The overlay behaviour (drag, rotation, pass-through touches, battery, OEM quirks) still needs a **real phone**;
+the checklist is D1–D23 in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 
 ---
 
-## What is in this pack
+## Features
+
+| Area | What it does |
+|---|---|
+| Floating bubble | Always-on-top purple bubble, drag anywhere, snaps to the nearest edge, remembers its position per orientation, adjustable size (40–72 dp) and opacity (30–100 %) |
+| Panel | Opens on tap: drag by the header, resize from the bottom-right handle, minimise / maximise / close, size preset Compact / Standard / Large, auto-collapse 10/20/30 s, never more than 92 % of the screen |
+| Sensitivity presets | Built-in starter presets plus your own: DPI, general, red dot, 2×, 4×, AWM, free look. Copy, edit, activate, export/import |
+| Aim training | 60-second flick/reaction mini-game inside the app (own Compose surface): score, accuracy, average/best reaction, personal best, session history |
+| Practice guides | Headshot routine and drill lessons from a bundled JSON asset, with progress tracking |
+| Crosshair overlay | Optional separate untouchable window: style, size, thickness, gap, colour, offsets, outline. **Default OFF**, with a one-time disclosure before the first enable |
+| Player & matches | Nickname, region, play style, UID (hidden by default), match log with kills/deaths/placement, stats and KD |
+| Progress | Weekly goal, minutes and sessions, streaks |
+| Account Safety Status | A **local checklist** you tick (official install, login secured, no shared credentials, no third-party tools) — not a ban checker and not an official status |
+| Licence | Activation with a key, receipts signed by the backend, 12 h re-validation, 72 h offline grace, remote disable |
+| Admin dashboard | Static web UI on the backend: keys, devices, audit log, stats |
+
+### Technology
+
+| Layer | Stack |
+|---|---|
+| App | Kotlin 2.0.21, Jetpack Compose (BOM 2024.12.01), Navigation Compose, Room 2.6.1 (KSP), DataStore, WorkManager, OkHttp, kotlinx.serialization, Material 3. Material Icons Extended. AGP 8.7.3, Gradle 8.11.1, Java 17, compile/target SDK 35, minSdk 26 |
+| Backend | Node 22.5+ (verified on Node 26), TypeScript 5.7, Express 4, built-in `node:sqlite`, `zod`, `jose`, `helmet`, `express-rate-limit`, Vitest + Supertest |
+| Architecture | One `Activity` + Compose navigation; one foreground `Service` owning three overlay windows (bubble, panel, crosshair); manual dependency container (`AppContainer`, no Hilt/kapt) |
+
+---
+
+## Repository layout
 
 ```
 drip-client/
-├── README.md                 ← you are here
-├── AGENTS.md                 ← rules OpenCode loads automatically every session
-├── opencode.json             ← minimal OpenCode config (always loads GUARDRAILS)
-├── .opencode/skills/drip-client-builder/SKILL.md   ← build runbook + pitfalls (loaded on demand)
-├── docs/
-│   ├── GUARDRAILS.md         ← what must never be built
-│   ├── PRODUCT_SPEC.md       ← every feature, default, range, acceptance criterion
-│   ├── ARCHITECTURE.md       ← stack, overlay engine, data, license client, performance, OEM quirks
-│   ├── DESIGN_SYSTEM.md      ← colors, type, components, motion
-│   ├── BACKEND_API.md        ← DB schema, endpoints, security checklist, admin dashboard
-│   ├── BUILD_PLAN.md         ← 7 phases with Definition of Done + test plan
-│   ├── PROMPTS.md            ← copy-paste prompts for OpenCode, one per phase
-│   └── reference/            ← put reference.png here
-└── starter/                  ← reference code (move into android/ and backend/ during Phase 0–2)
-    ├── android/app/src/main/AndroidManifest.snippet.xml
-    ├── android/app/src/main/java/com/dripclient/app/overlay/   (service, bubble, panel root, crosshair)
-    ├── android/app/src/main/java/com/dripclient/app/ui/panel/PanelHost.kt
-    ├── android/app/src/main/java/com/dripclient/app/ui/theme/  (colors, theme, animated switch)
-    └── backend/ (schema.sql, .env.example)
+├── android/                     Android Studio project (package com.dripclient.app)
+│   ├── app/src/main/java/com/dripclient/app/
+│   │   ├── overlay/             OverlayService, bubble/panel/crosshair windows, geometry store
+│   │   ├── ui/                  Compose screens, panel host, theme, navigation
+│   │   ├── data/                Room (DAOs, entities, repositories), DataStore settings, licence client
+│   │   └── domain/              Pure logic: overlay math, presets, crosshair, score, stats, progress, key format
+│   ├── app/src/test/            Unit tests (DomainRulesTest, OverlayBridgeTest)
+│   └── gate.cmd / release.cmd   Windows helper scripts for the gates
+├── backend/
+│   ├── src/                     Express app, routes (public + admin), licence domain, SQLite repository
+│   ├── admin-ui/                Static admin dashboard served at /admin
+│   ├── scripts/                 smoke.mjs / smoke.sh / adminCreateEnv.mjs
+│   └── keys/                    Receipt private key (git-ignored, generated locally)
+├── docs/                        Product spec, architecture, design system, API, guardrails, build plan, decisions, perf
+├── starter/                     Original reference code from the project pack (android/ + backend/ are authoritative)
+├── AGENTS.md                    Rules the coding agent loads every session
+└── README.md                    ← you are here
 ```
 
----
-
-## Setup (about 30 minutes — you do this part)
-
-1. **Install:** JDK 17, Android Studio (latest stable) with Android SDK + platform-tools, Node.js 20 LTS or newer,
-   Git, and OpenCode (`curl -fsSL https://opencode.ai/install | bash` or `npm i -g opencode-ai`).
-2. **Unzip** this pack, `cd drip-client`, then `git init && git add -A && git commit -m "project pack"`.
-3. **Create the Android project in Android Studio** (this avoids Gradle guesswork):
-   New Project → *Empty Activity* (Compose) → Name `DripClient`, package `com.dripclient.app`,
-   Minimum SDK **API 26**, Build config **Kotlin DSL** → Save location `drip-client/android`.
-   Let Gradle sync, then run it once on a phone or emulator to confirm the template works.
-4. **Save the screenshot** to `docs/reference/reference.png`.
-5. **Start OpenCode** in the `drip-client/` folder: `opencode`. Do **not** run `/init` (AGENTS.md already exists).
-   Pick a strong coding model with `/models`.
-6. **Paste Prompt 0** from `docs/PROMPTS.md` (attach the screenshot). Then run the prompts in order.
-   Start the next prompt only when the previous phase's gate passes.
+Key documents: [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) ·
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) ·
+[`docs/BACKEND_API.md`](docs/BACKEND_API.md) · [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) ·
+[`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/PERF.md`](docs/PERF.md).
 
 ---
 
-## How to drive OpenCode
+## Requirements
 
-- Use **Plan mode** (Tab key toggles Plan/Build) for Prompt 0 and whenever the model seems lost.
-  Use **Build mode** for the implementation prompts.
-- One phase per session. Run `/new` between phases so context stays small; AGENTS.md reloads automatically.
-- If something breaks, use the **Repair prompt** (R) in `docs/PROMPTS.md` and paste the exact error output.
-- If OpenCode starts adding features that are not in `docs/PRODUCT_SPEC.md`, stop it and say:
-  "Follow docs/PRODUCT_SPEC.md and docs/GUARDRAILS.md only. Revert anything else."
-- Use `/undo` freely. Commit after every green gate.
+| Tool | Version | Notes |
+|---|---|---|
+| JDK | 17 | Temurin/Adoptium recommended. `JAVA_HOME` must point at it |
+| Android SDK | platform 35 + build-tools | Android Studio, or command-line tools; write `android/local.properties` with `sdk.dir=...` |
+| Node.js | **22.5 or newer** (26 verified) | The backend uses the built-in `node:sqlite`; there is nothing to compile |
+| Gradle | — | The wrapper is committed (`gradlew`, `gradlew.bat`, Gradle 8.11.1) — no local Gradle needed |
+| Device | Android 8.0+ phone/tablet | Overlay behaviour cannot be verified on an emulator |
 
-## Gate commands
+Windows notes: use `npm.cmd` if `npm.ps1` is blocked, and `gradlew.bat` from `android/`. If the repository path
+contains characters such as `[` `]`, quote paths and prefer running the `.cmd` helpers.
 
-A phase is **not done** until these pass (OpenCode must run them and show the output):
+---
+
+## Quick start
+
+### 1. Backend (terminal 1)
 
 ```bash
-# Android (from android/)
-./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
-# Backend (from backend/)
+cd backend
+npm install
+cp .env.example .env        # Windows: copy .env.example .env
+```
+
+Edit `backend/.env` and set, at minimum:
+
+```ini
+PORT=8787
+KEY_PEPPER=<32+ random bytes, base64>       # openssl rand -base64 48
+ADMIN_JWT_SECRET=<32+ random bytes, base64>
+RECEIPT_PRIVATE_KEY_PATH=./keys/receipt-private.pem
+```
+
+Generate the receipt key pair once (the private key stays on the server, the public key ships inside the APK):
+
+```bash
+node -e "const c=require('crypto'),fs=require('fs');const {privateKey,publicKey}=c.generateKeyPairSync('ec',{namedCurve:'P-256'});fs.mkdirSync('keys',{recursive:true});fs.writeFileSync('keys/receipt-private.pem',privateKey.export({type:'pkcs8',format:'pem'}));fs.writeFileSync('../android/app/src/main/assets/receipt_public.pem',publicKey.export({type:'spki',format:'pem'}))"
+```
+
+Create the first admin (no default credentials exist, ever), then start the server:
+
+```bash
+npm run admin:create         # asks for a username + password (min 12 chars)
+npm run dev                  # http://localhost:8787  → dashboard at /admin
+```
+
+The SQLite schema is created automatically in `backend/data/drip.db` (git-ignored). `npm run db:backup` copies it.
+
+Optional smoke test of the whole licence flow (needs the admin you just created):
+
+```bash
+ADMIN_USER=you ADMIN_PASS=... node scripts/smoke.mjs http://127.0.0.1:8787
+```
+
+### 2. Android app (terminal 2)
+
+```bash
+cd android
+./gradlew :app:installDebug          # Windows: gradlew.bat :app:installDebug
+```
+
+Or open `android/` in Android Studio and press Run.
+
+**Point the app at your backend.** The debug URL lives in `android/app/build.gradle.kts`:
+
+```kotlin
+buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8787/api/v1\"")
+```
+
+| Target | URL to use |
+|---|---|
+| Emulator | `http://10.0.2.2:8787/api/v1` (already set) |
+| USB device | `adb reverse tcp:8787 tcp:8787`, then `http://127.0.0.1:8787/api/v1` |
+| Phone over Wi-Fi | `http://<your-LAN-IP>:8787/api/v1` (same network, firewall open) |
+| Production | set the `release` URL to your HTTPS host — **cleartext is only allowed in debug** |
+
+### 3. First run
+
+1. Open the app → activation screen → paste a licence key created in the admin dashboard
+   (`/admin` → Keys → Create).
+2. Android will ask for **"Display over other apps"** (`SYSTEM_ALERT_WINDOW`). Grant it.
+3. Tap **Start overlay** on Home. The bubble appears; tap it to open the panel.
+4. Notifications also grant panel/stop actions while the service runs in the foreground.
+
+Set notification permission and battery optimisation exemptions on aggressive OEMs (Xiaomi/Oppo/Vivo) — see the
+troubleshooting table and `docs/ARCHITECTURE.md` §9.
+
+---
+
+## How the licence works
+
+- Keys look like `DRIP-XXXX-XXXX-XXXX-XXXX`; the server stores a hash of each key, never the plaintext.
+- Activating binds a **random app-generated device id** (not a hardware identifier) to the key, inside the
+  configured device limit. The backend only ever sees: key, hashed device id, app version.
+- Every successful call returns a **signed receipt** (ES256): `base64url(payload).base64url(signature)`. The app
+  verifies it with the bundled public key as a tamper deterrent; the server stays authoritative.
+- The app re-validates at most every **12 h** (WorkManager + on resume) and keeps working offline inside a
+  **72 h grace window**.
+- Disabling or expiring a key takes effect on the next validation: the app locks to the activation screen and the
+  overlay service stops.
+- Keys and receipts are stored encrypted with an Android Keystore AES/GCM key (`SecureStore`).
+
+Admin dashboard: `http://localhost:8787/admin` — keys (create/disable/extend), activations, devices, audit log,
+stats. All mutations need the CSRF token the dashboard attaches automatically.
+
+---
+
+## Verification (gates) and tests
+
+```bash
+# Android — from android/
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:assembleRelease          # R8 + resource shrinking, prints the APK size
+
+# Backend — from backend/
 npm run typecheck && npm test && npm run build
 ```
 
-## Device testing (you)
+Unit tests cover the pure logic that must not regress: overlay geometry/clamping, crosshair parsing, presets,
+score calculation, stats, progress, key format, licence rules, and the overlay licence/crosshair gating
+(`DomainRulesTest` 15 tests, `OverlayBridgeTest` 6 tests). The backend has 43 tests over the public API, admin
+API, licence rules, password hashing and receipts.
 
-OpenCode cannot see an overlay on a phone. After Phase 2, 3 and 6:
+Windows helpers (already tuned for slow machines): `android\gate.cmd`, `android\release.cmd`,
+`backend\verify.cmd`. The Gradle **configuration cache** is enabled: the first gate configures, later runs reuse it
+(measured: 7 m 50 s → 11 s on an unchanged tree).
+
+### Performance
+
+| Budget | Target | Status |
+|---|---|---|
+| Idle bubble only | no timers, frame callbacks or polling | one `View`, no allocation in `onDraw`, Room starts on first panel |
+| Panel drag | 60 fps on a mid-range phone | only `WindowManager.LayoutParams` writes per move; display size cached (no per-move allocation) |
+| Training game | smooth while playing | countdown state written 1×/s; smooth bar drawn, not recomposed |
+| Release APK | ≤ 15 MB with R8 | **1.80 MB** |
+| Network | 10 s timeout on every call | OkHttp `callTimeout(10s)`, typed errors |
+
+Details and the exact numbers: [`docs/PERF.md`](docs/PERF.md).
+
+---
+
+## Releasing
+
+1. **Sign it.** `assembleRelease` produces `app-release-unsigned.apk` on purpose (`docs/DECISIONS.md` §17). Add a
+   `signingConfig` with your keystore in `android/app/build.gradle.kts` (or sign in Android Studio).
+2. **Point it at production.** Set the `release` `API_BASE_URL` to your HTTPS host.
+3. **Harden the server.** Real `KEY_PEPPER`, `ADMIN_JWT_SECRET`, receipt private key, `COOKIE_SECURE=true`,
+   `TRUST_PROXY=1` behind a reverse proxy. Keep `.env` and `keys/` off Git (they are ignored).
+4. Bump `versionCode`/`versionName` and, if needed, `APP_MIN_VERSION_CODE` / `APP_LATEST_VERSION_CODE`.
+
+---
+
+## Device test checklist (D1–D23)
+
+These cannot be verified from a CI machine. Install on a phone and log the overlay:
 
 ```bash
 cd android && ./gradlew :app:installDebug
 adb logcat -s DripOverlay:V AndroidRuntime:E
 ```
 
-Run the checklist in `docs/BUILD_PLAN.md` ("Device test checklist"), then paste failures into the
-**Device-bug prompt (D)**. Test at least: one Samsung, one Xiaomi/Redmi/Poco, one Oppo/Realme/Vivo if you can,
-Android 8–10, Android 12, and Android 14+, plus one tablet or small-screen phone.
+Highlights (full list in `docs/BUILD_PLAN.md`):
+
+- **Overlay:** permission grant/deny, drag + snap + opacity, remembered position, rotation, panel drag/resize
+  clamps, minimise/maximise/close, notification actions, above a real game with touches passing through,
+  recents swipe, no keyboard, low-RAM restart, small phone and tablet at 92 %, 30 min battery, Android 8/9 vs 14+.
+- **Features:** crosshair centring/size/colour and taps beneath it, crosshair off when disabled or the overlay
+  stops, first-time disclosure, training at 60 fps with correct hits in both orientations, preset export/import,
+  live panel controls.
+- **Licence:** activation and every error message (wrong/disabled/expired/device limit), airplane-mode grace and
+  72 h lock, admin disable → lock within 12 h and the overlay stops.
+
+---
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| Gradle: SDK location not found | Create `android/local.properties` with `sdk.dir=/path/to/Android/Sdk` |
-| Bubble does not appear | Overlay permission not granted — open the in-app permission screen |
-| Bubble disappears after a while (Xiaomi/Oppo/Vivo) | Allow background activity / autostart / pop-ups; see `docs/ARCHITECTURE.md` §9 |
-| `ForegroundServiceStartNotAllowedException` | Service must be started while the app is visible |
-| Taps near the crosshair ignored (Android 12+) | Crosshair window alpha must be ≤ 0.8 (already enforced in starter) |
-| Backend: SQLite driver | This backend uses Node's built-in `node:sqlite` (Node 22+/26), not `better-sqlite3`; see `docs/DECISIONS.md` §1 |
-| Gradle: test worker "Unable to connect … timeout after 120 s" | Busy machine. Re-run with `--no-parallel --max-workers=1` (the `.cmd` helpers already do) |
-| Release APK is `app-release-unsigned.apk` | Add your own `signingConfig` (`docs/DECISIONS.md` §17); the unsigned APK exists for the R8 size check |
+| `SDK location not found` | Create `android/local.properties` with `sdk.dir=C\:\\Android\\sdk` (your path) |
+| Bubble does not appear | Overlay permission not granted, or the service was stopped from the notification |
+| Bubble disappears after a while (Xiaomi/Oppo/Vivo) | Allow autostart / background activity / "display pop-up windows while running in background"; see `docs/ARCHITECTURE.md` §9 |
+| `ForegroundServiceStartNotAllowedException` | Start the overlay from the visible app, not from a background receiver |
+| Taps near the crosshair are ignored (Android 12+) | Crosshair window alpha must stay ≤ 0.8 — already enforced |
+| App cannot reach the backend | Check the URL for your target (emulator `10.0.2.2`, USB `adb reverse` + `127.0.0.1`, Wi-Fi LAN IP) and the firewall; cleartext HTTP only works in debug |
+| `401`/`403` from the admin API | Log in again in the dashboard; CSRF token and cookies are required for mutations |
+| `node:sqlite` error on start | Node is older than 22.5 — upgrade Node |
+| Gradle test worker `Unable to connect … timeout after 120 s` | Busy/slow machine: use `--no-parallel --max-workers=1` (the `.cmd` helpers already do) |
+| Gradle configuration cache rejects the build | A plugin task is not cache-compatible; run with `--no-configuration-cache` and report the task |
+| `app-release-unsigned.apk` has no signature | Expected — add your keystore (`docs/DECISIONS.md` §17) |
+| `npm` script blocked in PowerShell | Use `npm.cmd` |
 
-## Licensing and store notes
+---
 
-Fonts (Orbitron, Rajdhani) are SIL OFL: free to bundle, keep the license files. If you ever publish to Google Play
-or ship to others, expect reviewers to look closely at an overlay app whose labels read "Aim Settings" and
-"Enable Functions". Keep helper text clear that everything is a reference or practice tool (see GUARDRAILS).
+## What this project deliberately does not do
+
+No memory reading, injection, hooking, patched APKs, native libraries in other processes, screen capture or OCR,
+accessibility-based automation, auto-tap/macros, aim assist, trigger bots, enemy detection/ESP, anti-cheat
+evasion, or calls to private Garena/Free Fire APIs. Sensitivity values are **reference settings you apply
+manually in the game**, and the Account Safety Status is a **local checklist**, not an official verdict. See
+[`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) and the helper text in the app.
+
+Fonts bundled with the brand are SIL OFL (Orbitron, Rajdhani); keep their licence files if you add them. If you
+publish this on Google Play, expect close review of an overlay app with labels like "Aim Settings" — keep the
+helper text honest and point to the guardrails.
