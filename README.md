@@ -159,7 +159,7 @@ buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8787/api/v1\"")
 | Target | URL to use |
 |---|---|
 | Emulator | `http://10.0.2.2:8787/api/v1` (already set) |
-| USB device | `adb reverse tcp:8787 tcp:8787`, then `http://127.0.0.1:8787/api/v1` |
+| USB device | `adb reverse tcp:8787 tcp:8787`, then build with `-PdripApiUrl=http://127.0.0.1:8787/api/v1` |
 | Phone over Wi-Fi | `http://<your-LAN-IP>:8787/api/v1` (same network, firewall open) |
 | Production | set the `release` URL to your HTTPS host — **cleartext is only allowed in debug** |
 

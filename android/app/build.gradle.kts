@@ -23,8 +23,15 @@ android {
 
     buildTypes {
         debug {
-            // Emulator -> host machine. Cleartext is allowed only for debug (network-security-config).
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8787/api/v1\"")
+            // Emulator -> host machine by default. For a USB device use
+            //   adb reverse tcp:8787 tcp:8787
+            //   ./gradlew :app:installDebug -PdripApiUrl=http://127.0.0.1:8787/api/v1
+            // Cleartext is allowed only for debug (network-security-config).
+            val debugApiUrl = (project.findProperty("dripApiUrl") as String?)
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: "http://10.0.2.2:8787/api/v1"
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
             isMinifyEnabled = false
         }
         release {
