@@ -1,0 +1,181 @@
+{
+  "format": "drip.guide.v1",
+  "lessons": [
+    {
+      "id": "crosshair-placement",
+      "title": "Crosshair Placement",
+      "summary": "Keep your crosshair where an opponent is most likely to appear instead of chasing them after the fact. Good placement removes most of the flick before the fight starts.",
+      "steps": [
+        "While you move, keep the crosshair at head height on walls and doorways, not on the floor.",
+        "Pre-aim the edge of every corner you are about to walk past.",
+        "When you stop to shoot, stop moving first so your crosshair settles.",
+        "After every kill, reset the crosshair to the next expected angle before reloading.",
+        "Review one recorded match and count how often the crosshair sat on empty floor."
+      ],
+      "drill": {
+        "title": "Corner-to-corner reset",
+        "checklist": [
+          "Stand in a training area with several doorways.",
+          "Walk past five doorways, stopping with the crosshair at head height on the far edge.",
+          "Reload after each stop, then reset the crosshair before moving again.",
+          "Repeat three rounds without letting the crosshair drop below chest height."
+        ]
+      },
+      "estimatedMinutes": 6
+    },
+    {
+      "id": "sensitivity-basics",
+      "title": "Sensitivity Basics",
+      "summary": "Sensitivity is personal. The useful test is whether one full swipe of your thumb turns roughly the same distance every time, so your hand learns the movement instead of guessing it.",
+      "steps": [
+        "Pick one reference preset from DRIP CLIENT as a starting point, not as a final answer.",
+        "In Free Fire settings, enter the same numbers for General and each scope.",
+        "Test a full-width thumb swipe: the turn should feel repeatable, not twitchy.",
+        "Adjust one field at a time and keep notes on what changed.",
+        "Give a new value at least three sessions before changing it again."
+      ],
+      "drill": {
+        "title": "Repeatable swipe test",
+        "checklist": [
+          "Choose a fixed landmark in a training area.",
+          "Turn away from it with one full swipe and try to face it again with one swipe back.",
+          "Repeat ten times and note how often you land on the landmark.",
+          "Change only the General value if you consistently overshoot or undershoot."
+        ]
+      },
+      "estimatedMinutes": 8
+    },
+    {
+      "id": "tap-vs-burst",
+      "title": "Tap vs Burst",
+      "summary": "Distance decides the trigger rhythm. Close range tolerates a longer burst, mid range wants short bursts, and long range rewards single taps with a reset between shots.",
+      "steps": [
+        "At long range, fire one shot, let the crosshair settle, then fire again.",
+        "At mid range, use bursts of three to four shots and stop before the pattern widens.",
+        "At close range, hold the trigger but keep the crosshair moving with the target.",
+        "Practise switching rhythm deliberately instead of holding one pattern everywhere.",
+        "Listen to the shot spacing: even spacing usually means you are not rushing."
+      ],
+      "drill": {
+        "title": "Three-range rhythm",
+        "checklist": [
+          "Pick a near, a mid and a far target in a training area.",
+          "Fire five taps at the far target with a visible pause between shots.",
+          "Fire five three-shot bursts at the mid target.",
+          "Fire five controlled holds at the near target, then repeat the whole set once."
+        ]
+      },
+      "estimatedMinutes": 7
+    },
+    {
+      "id": "recoil-control",
+      "title": "Recoil Control",
+      "summary": "Recoil climbs in a fairly predictable direction. Pulling gently against it with steady pressure keeps your shots on the target much longer than yanking the thumb down.",
+      "steps": [
+        "Fire at a wall and watch the bullet pattern instead of the target.",
+        "Learn the direction of the climb for the weapons you actually use.",
+        "Pull against the climb with small, continuous pressure, not a sudden jerk.",
+        "Stop firing for a moment when the pattern drifts off the target, then resume.",
+        "Combine recoil control with short bursts so the pattern never gets wide."
+      ],
+      "drill": {
+        "title": "Wall pattern trace",
+        "checklist": [
+          "Empty one magazine into a wall from mid range.",
+          "Look at the pattern and describe the direction out loud.",
+          "Repeat with a pull countering that direction and compare the groups.",
+          "Do this for two weapons you use most."
+        ]
+      },
+      "estimatedMinutes": 8
+    },
+    {
+      "id": "movement-and-strafing",
+      "title": "Movement and Strafing",
+      "summary": "Moving targets are harder to hit, and standing still makes you an easy target. Short side-to-side steps between shots keep you unpredictable without wrecking your accuracy.",
+      "steps": [
+        "Alternate short left and right steps instead of long runs in the open.",
+        "Fire during the brief moment you are changing direction, when you are nearly still.",
+        "Use cover to break the pattern, not just open ground.",
+        "Keep the crosshair at head height while strafing so the shot is ready.",
+        "Avoid crouching in the same spot twice in a row."
+      ],
+      "drill": {
+        "title": "Stop-and-shoot ladder",
+        "checklist": [
+          "Strafe left, stop, fire two shots, strafe right, stop, fire two shots.",
+          "Keep the crosshair at head height the whole time.",
+          "Complete ten cycles without firing while fully moving.",
+          "Repeat once while switching direction every two cycles."
+        ]
+      },
+      "estimatedMinutes": 6
+    },
+    {
+      "id": "peeking-and-cover",
+      "title": "Peeking and Cover",
+      "summary": "Peek for information first, then commit. A short peek that returns to cover costs the opponent time and keeps you alive when the angle is not in your favour.",
+      "steps": [
+        "Peek briefly to confirm the angle before you shoot.",
+        "Return to cover after a short burst instead of standing in the open.",
+        "Peek from a slightly different spot the second time so the opponent cannot pre-aim you.",
+        "Use the third peek to commit only when you have the advantage.",
+        "Never peek the same corner three times in a row without changing height or side."
+      ],
+      "drill": {
+        "title": "Three-peek discipline",
+        "checklist": [
+          "Choose one piece of cover with a known angle behind it.",
+          "Peek, look, return to cover, and count the peek out loud.",
+          "Change side or height for the second peek.",
+          "Run the drill five times and stop early if you catch yourself holding the angle."
+        ]
+      },
+      "estimatedMinutes": 6
+    },
+    {
+      "id": "five-minute-warmup",
+      "title": "5-Minute Warm-Up Routine",
+      "summary": "A short, repeatable warm-up is more useful than a long one you skip. This routine switches on aiming, recoil and movement before your first real match of the day.",
+      "steps": [
+        "One minute of slow crosshair placement between doorways.",
+        "One minute of single taps at a far target.",
+        "One minute of three-shot bursts at a mid target.",
+        "One minute of strafe-stop-fire cycles.",
+        "One minute of DRIP CLIENT aim training on Normal difficulty."
+      ],
+      "drill": {
+        "title": "Warm-up block",
+        "checklist": [
+          "Run each one-minute block without skipping.",
+          "Keep the phone at the same distance and grip throughout.",
+          "Note your aim-training score before and after the block.",
+          "Repeat the routine tomorrow and compare the scores."
+        ]
+      },
+      "estimatedMinutes": 5
+    },
+    {
+      "id": "common-mistakes",
+      "title": "Common Mistakes",
+      "summary": "Most lost fights come from a handful of habits: crosshair in the wrong place, too much sensitivity, holding the trigger too long, and moving while shooting. Fixing them is mostly awareness.",
+      "steps": [
+        "Do not chase a target with the crosshair; let them walk into the shot.",
+        "Do not copy a sensitivity number from a video without testing it on your own device.",
+        "Do not hold the trigger until the magazine empties at mid range.",
+        "Do not stand in the open while reloading.",
+        "Do not change settings after every bad match; change one thing at a time."
+      ],
+      "drill": {
+        "title": "One-fix session",
+        "checklist": [
+          "Pick exactly one mistake from the list.",
+          "Write it on a note and keep it visible for one session.",
+          "Review the session only for that one mistake.",
+          "Move to the next mistake only after the first feels automatic."
+        ]
+      },
+      "estimatedMinutes": 6
+    }
+  ]
+}

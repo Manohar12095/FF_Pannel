@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="drip_surface">#FF0B0A12</color>
+    <color name="drip_neon_purple">#FFB026FF</color>
+</resources>

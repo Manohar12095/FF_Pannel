@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DRIP CLIENT</string>
+
+    <!-- Shared -->
+    <string name="action_back">Back</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_copied">Copied</string>
+    <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
+    <string name="action_start">START</string>
+    <string name="action_open">OPEN</string>
+    <string name="state_loading">Loading…</string>
+    <string name="state_empty">Nothing here yet.</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <!-- Activation -->
+    <string name="activation_title">Activation</string>
+    <string name="activation_subtitle">Enter your DRIP CLIENT license key to continue.</string>
+    <string name="activation_key_hint">DRIP-XXXX-XXXX-XXXX-XXXX</string>
+    <string name="activation_paste">Paste</string>
+    <string name="activation_activate">Activate</string>
+    <string name="activation_invalid_format">That key is not in DRIP-XXXX-XXXX-XXXX-XXXX format.</string>
+    <string name="activation_success">License activated.</string>
+    <string name="activation_local_only">Only the license key, a hashed device id and the app version reach the server.</string>
+    <string name="err_key_invalid">This key was not found. Check it and try again.</string>
+    <string name="err_key_disabled">This key has been disabled.</string>
+    <string name="err_key_expired">This key has expired.</string>
+    <string name="err_device_limit">This key is already used on the maximum number of devices.</string>
+    <string name="err_device_not_bound">This device is not linked to this key. Activate it again.</string>
+    <string name="err_rate_limited">Too many attempts. Try again in a few minutes.</string>
+    <string name="err_validation">The app sent an invalid request. Update the app.</string>
+    <string name="err_maintenance">The license server is under maintenance. Try again later.</string>
+    <string name="err_network">No connection. Check your internet and try again.</string>
+    <string name="err_timeout">The server took too long to answer. Try again.</string>
+    <string name="err_server">The server is unavailable right now. Try again later.</string>
+    <string name="err_malformed">The server answer could not be verified.</string>
+    <string name="err_grace_expired">Validation is more than 72 hours old. Connect to the internet and activate again.</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Floating companion</string>
+    <string name="home_status_active">License active</string>
+    <string name="home_status_grace">Offline grace</string>
+    <string name="home_status_blocked">License blocked</string>
+    <string name="home_status_unlicensed">Not activated</string>
+    <string name="home_overlay_running">Overlay is running</string>
+    <string name="home_overlay_stopped">Overlay is not running</string>
+    <string name="home_start_overlay">Start overlay</string>
+    <string name="home_stop_overlay">Stop overlay</string>
+    <string name="home_overlay_permission_missing">Overlay permission is not granted.</string>
+    <string name="home_grant_permission">Grant permission</string>
+    <string name="home_quick_actions">Quick actions</string>
+    <string name="home_active_preset">Active preset</string>
+    <string name="home_streak">Day streak</string>
+    <string name="home_level">Level</string>
+    <string name="home_helper_reference">Reference values. Enter them yourself in Free Fire → Settings → Sensitivity. Results vary by device.</string>
+    <string name="home_companion_note">DRIP CLIENT runs beside the game. It never touches the game process.</string>
+
+    <!-- Sensitivity presets -->
+    <string name="presets_title">Sensitivity Presets</string>
+    <string name="presets_create">New preset</string>
+    <string name="presets_import">Import</string>
+    <string name="presets_export">Export</string>
+    <string name="presets_helper">Reference values. Enter them yourself in Free Fire → Settings → Sensitivity. Results vary by device.</string>
+    <string name="presets_badge_starter">Starter profile</string>
+    <string name="presets_badge_active">Active</string>
+    <string name="presets_custom_section">Your presets</string>
+    <string name="presets_starter_section">Starter profiles</string>
+    <string name="presets_limit_reached">You already have 50 custom presets.</string>
+    <string name="presets_duplicate">Duplicate</string>
+    <string name="presets_empty">No custom presets yet.</string>
+    <string name="presets_name">Preset name</string>
+    <string name="presets_name_hint">e.g. My main setup</string>
+    <string name="presets_import_hint">Paste preset JSON</string>
+    <string name="presets_import_ok">Preset imported.</string>
+    <string name="presets_export_title">Preset JSON</string>
+    <string name="presets_share">Share</string>
+    <string name="presets_delete_confirm">Delete this preset?</string>
+    <string name="presets_set_active">Set active</string>
+    <string name="presets_detail_checklist">Copy into Free Fire manually</string>
+    <string name="presets_copy_helper">Enter each value in Free Fire → Settings → Sensitivity.</string>
+    <string name="presets_saved">Preset saved.</string>
+    <string name="presets_duplicate_suffix">copy</string>
+    <string name="presets_limit_hint">Up to 50 custom presets.</string>
+    <string name="presets_import_failed">That is not a DRIP preset JSON.</string>
+    <string name="presets_badge_custom">Custom preset</string>
+    <string name="presets_name_too_long">Use 24 characters or fewer.</string>
+    <string name="presets_duplicate_name">A preset with that name already exists.</string>
+
+    <!-- Custom HUD -->
+    <string name="hud_title">Custom HUD Settings</string>
+    <string name="hud_panel_size">Panel size</string>
+    <string name="hud_snap">Snap to edge</string>
+    <string name="hud_haptics">Haptics</string>
+    <string name="hud_autocollapse">Auto-collapse</string>
+    <string name="hud_bubble_size">Bubble size</string>
+    <string name="hud_remember_position">Remember position</string>
+    <string name="hud_helper">These settings change DRIP CLIENT\'s own bubble and panel. They do not change the game.</string>
+    <string name="hud_autocollapse_helper">Hides the panel after a period without interaction.</string>
+
+    <!-- Crosshair -->
+    <string name="crosshair_title">Custom Crosshair</string>
+    <string name="crosshair_enable">Enable crosshair</string>
+    <string name="crosshair_disclosure_title">Before you switch it on</string>
+    <string name="crosshair_disclosure_body">An on-screen overlay may not be allowed in some competitive or tournament play. You are responsible for following the game\'s rules. This is not a cheat: it draws its own marker and does not interact with the game.</string>
+    <string name="crosshair_disclosure_accept">I understand</string>
+    <string name="crosshair_style">Style</string>
+    <string name="crosshair_size">Size</string>
+    <string name="crosshair_thickness">Thickness</string>
+    <string name="crosshair_gap">Gap</string>
+    <string name="crosshair_opacity">Opacity</string>
+    <string name="crosshair_offset_x">Offset X</string>
+    <string name="crosshair_offset_y">Offset Y</string>
+    <string name="crosshair_outline">Outline</string>
+    <string name="crosshair_color">Crosshair Color</string>
+    <string name="crosshair_custom">CUSTOM</string>
+    <string name="crosshair_hex">Hex color</string>
+    <string name="crosshair_preview">Live preview</string>
+    <string name="crosshair_needs_overlay">The crosshair only appears while the overlay is running and Enable Functions is on.</string>
+    <string name="crosshair_opacity_cap">Opacity is capped at 80%.</string>
+    <string name="crosshair_invalid_hex">Use #RRGGBB.</string>
+
+    <!-- Display customization -->
+    <string name="display_title">Display Customization</string>
+    <string name="display_accent">Accent color</string>
+    <string name="display_panel_opacity">Panel opacity</string>
+    <string name="display_bubble_opacity">Bubble opacity</string>
+    <string name="display_font_scale">Font scale</string>
+    <string name="display_reduce_motion">Reduce motion</string>
+    <string name="display_reduce_motion_helper">Turns off glow pulses and removes animations.</string>
+    <string name="display_helper">Applied live to the panel and the app.</string>
+
+    <!-- Player profile -->
+    <string name="profile_title">Player Profile</string>
+    <string name="profile_nickname">Nickname</string>
+    <string name="profile_nickname_hint">1–20 characters</string>
+    <string name="profile_region">Region</string>
+    <string name="profile_play_style">Play style</string>
+    <string name="profile_uid">Free Fire UID</string>
+    <string name="profile_uid_hint">6–12 digits</string>
+    <string name="profile_hide_uid">Hide UID</string>
+    <string name="profile_copy_uid">Copy UID</string>
+    <string name="profile_save">Save profile</string>
+    <string name="profile_saved">Profile saved.</string>
+    <string name="profile_uid_invalid">UID must be 6–12 digits.</string>
+    <string name="profile_nickname_invalid">Nickname must be 1–20 characters.</string>
+    <string name="profile_local_only">Your profile and UID stay on this device. They are never sent to the server, and there is no lookup.</string>
+    <string name="profile_no_nickname">No nickname yet</string>
+
+    <!-- Matches -->
+    <string name="matches_title">Match Statistics</string>
+    <string name="matches_add">Add match</string>
+    <string name="matches_edit_title">Edit match</string>
+    <string name="matches_mode">Mode</string>
+    <string name="matches_kills">Kills</string>
+    <string name="matches_headshots">Headshots</string>
+    <string name="matches_damage">Damage</string>
+    <string name="matches_placement">Placement</string>
+    <string name="matches_result">Result</string>
+    <string name="matches_win">Win</string>
+    <string name="matches_loss">Loss</string>
+    <string name="matches_notes">Notes</string>
+    <string name="matches_date">Date and time</string>
+    <string name="matches_stats_matches">Matches</string>
+    <string name="matches_stats_wins">Wins</string>
+    <string name="matches_stats_winrate">Win rate</string>
+    <string name="matches_stats_kd">K/D</string>
+    <string name="matches_stats_avg_kills">Avg kills</string>
+    <string name="matches_stats_avg_damage">Avg damage</string>
+    <string name="matches_stats_headshot">Headshot rate</string>
+    <string name="matches_trend">Last 20 matches</string>
+    <string name="matches_filter_mode">Mode</string>
+    <string name="matches_filter_window">Period</string>
+    <string name="matches_all">All</string>
+    <string name="matches_empty">No matches logged yet.</string>
+    <string name="matches_export">Export CSV</string>
+    <string name="matches_share_title">Match log CSV</string>
+    <string name="matches_delete_confirm">Delete this match?</string>
+    <string name="matches_saved">Match saved.</string>
+    <string name="matches_optional">optional</string>
+    <string name="matches_invalid_kills">Kills must be 0–99.</string>
+    <string name="matches_invalid_placement">Placement must be 1–50.</string>
+    <string name="matches_invalid_damage">Damage must be 0–99999.</string>
+    <string name="matches_invalid_headshots">Headshots cannot be more than kills.</string>
+    <string name="matches_invalid_notes">Notes are limited to 200 characters.</string>
+
+    <!-- Progress -->
+    <string name="progress_title">Training Progress</string>
+    <string name="progress_streak">Streak</string>
+    <string name="progress_days">days</string>
+    <string name="progress_best_reaction">Best reaction</string>
+    <string name="progress_sessions_week">Sessions this week</string>
+    <string name="progress_weekly_goal">Weekly goal</string>
+    <string name="progress_minutes">minutes</string>
+    <string name="progress_level">Level</string>
+    <string name="progress_xp">XP</string>
+    <string name="progress_to_next">to next level</string>
+    <string name="progress_last7">Last 7 days</string>
+    <string name="progress_total_sessions">Sessions</string>
+    <string name="progress_lessons_done">Lessons done</string>
+    <string name="progress_minutes_short">min</string>
+    <string name="progress_goal_helper">Goal is counted in training minutes per week.</string>
+
+    <!-- Safety -->
+    <string name="safety_title">Account Safety Status</string>
+    <string name="safety_badge_good">GOOD</string>
+    <string name="safety_badge_review">REVIEW</string>
+    <string name="safety_footer">Local checklist. This is not an official account status or ban check.</string>
+    <string name="safety_overlay">Overlay permission granted</string>
+    <string name="safety_screenlock">Device screen lock enabled</string>
+    <string name="safety_license">License active</string>
+    <string name="safety_uptodate">App is up to date</string>
+    <string name="safety_official_install">I installed Free Fire from the official store</string>
+    <string name="safety_login">Two-step or linked login is set in-game</string>
+    <string name="safety_credentials">I never shared my password or OTP</string>
+    <string name="safety_no_tools">No hack, mod or third-party tool is installed</string>
+    <string name="safety_auto">Automatic checks</string>
+    <string name="safety_manual">Your checklist</string>
+    <string name="safety_version_unknown">Could not check for updates (offline)</string>
+    <string name="safety_score">Score</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_overlay_permission">Overlay permission</string>
+    <string name="settings_notification_permission">Notifications</string>
+    <string name="settings_granted">Granted</string>
+    <string name="settings_not_granted">Not granted</string>
+    <string name="settings_open">Open</string>
+    <string name="settings_license">License</string>
+    <string name="settings_license_status">Status</string>
+    <string name="settings_license_expiry">Expiry</string>
+    <string name="settings_license_user">User</string>
+    <string name="settings_license_devices">Devices</string>
+    <string name="settings_sign_out">Sign out this device</string>
+    <string name="settings_sign_out_confirm">This device will be unbound from the license. Continue?</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_body">DRIP CLIENT V1.7 is a standalone companion app. It never interacts with the Free Fire process, its memory, its files or its network traffic.</string>
+    <string name="settings_help">Having trouble?</string>
+    <string name="settings_no_expiry">No expiry</string>
+    <string name="settings_grace_until">Offline until %1$s</string>
+    <string name="settings_version">Version</string>
+
+    <!-- Help -->
+    <string name="help_title">Having trouble?</string>
+    <string name="help_overlay_step">Allow “Display over other apps” for DRIP CLIENT.</string>
+    <string name="help_battery_step">Set battery usage to unrestricted, otherwise the system may stop the overlay.</string>
+    <string name="help_notifications_step">Allow notifications so the overlay can show its status.</string>
+    <string name="help_brand_samsung">Samsung: enable “Appear on top” and remove DRIP CLIENT from Sleeping apps.</string>
+    <string name="help_brand_xiaomi">Xiaomi / Redmi / Poco: allow “Display pop-up windows while running in background” and Autostart.</string>
+    <string name="help_brand_oppo">Oppo / Realme / Vivo: allow background activity and high background power use.</string>
+    <string name="help_brand_huawei">Huawei / Honor: manage the app manually and allow background activity.</string>
+    <string name="help_open_overlay_settings">Overlay settings</string>
+    <string name="help_open_app_settings">App settings</string>
+    <string name="help_open_battery_settings">Battery optimization</string>
+    <string name="help_device_note">Overlay behaviour depends on the device. Test on your own phone.</string>
+
+    <!-- Overlay panel -->
+    <string name="panel_header">DRIP CLIENT V1.7</string>
+    <string name="panel_minimize">Minimize</string>
+    <string name="panel_maximize">Maximize</string>
+    <string name="panel_restore">Restore</string>
+    <string name="panel_close">Close</string>
+    <string name="panel_section_aim">AIM SETTINGS</string>
+    <string name="panel_section_visual">VISUAL SETTINGS</string>
+    <string name="panel_section_player">PLAYER TOOLS</string>
+    <string name="panel_enable_functions">Enable Functions</string>
+    <string name="panel_sensitivity_presets">Sensitivity Presets</string>
+    <string name="panel_aim_training">Aim Training</string>
+    <string name="panel_headshot_guide">Headshot Practice Guide</string>
+    <string name="panel_hud">Custom HUD Settings</string>
+    <string name="panel_crosshair">Custom Crosshair</string>
+    <string name="panel_crosshair_color">Crosshair Color</string>
+    <string name="panel_crosshair_size">Crosshair Size</string>
+    <string name="panel_display">Display Customization</string>
+    <string name="panel_profile">Player Profile</string>
+    <string name="panel_uid">Free Fire UID</string>
+    <string name="panel_matches">Match Statistics</string>
+    <string name="panel_progress">Training Progress</string>
+    <string name="panel_safety">Account Safety Status</string>
+    <string name="panel_edit">EDIT</string>
+    <string name="panel_no_preset">No preset</string>
+    <string name="panel_uid_hidden">UID hidden</string>
+    <string name="panel_no_uid">No UID saved</string>
+    <string name="panel_no_profile">No profile yet</string>
+    <string name="panel_enable_functions_helper">Applies to DRIP CLIENT\'s own tools.</string>
+    <string name="panel_reference_note">Reference values only. DRIP CLIENT never touches the game.</string>
+
+    <!-- Training -->
+    <string name="training_title">Aim Training</string>
+    <string name="training_start">Start 60-second session</string>
+    <string name="training_restart">Try again</string>
+    <string name="training_time_left">Time left</string>
+    <string name="training_score">Score</string>
+    <string name="training_accuracy">Accuracy</string>
+    <string name="training_hits">Hits</string>
+    <string name="training_misses">Misses</string>
+    <string name="training_avg_reaction">Avg reaction</string>
+    <string name="training_best_reaction">Best reaction</string>
+    <string name="training_difficulty">Difficulty</string>
+    <string name="training_pause">Pause</string>
+    <string name="training_paused">Paused</string>
+    <string name="training_results">Session result</string>
+    <string name="training_personal_best">New personal best!</string>
+    <string name="training_helper">Tap the purple targets as fast as you can. A target that expires counts as a miss.</string>
+    <string name="training_best_score">Personal best</string>
+    <string name="training_playfield">Aim training area</string>
+    <string name="training_target">Target</string>
+    <string name="training_ready">Ready when you are.</string>
+
+    <!-- Guide -->
+    <string name="guide_title">Headshot Practice Guide</string>
+    <string name="guide_minutes">min</string>
+    <string name="guide_steps">Steps</string>
+    <string name="guide_drill">Drill</string>
+    <string name="guide_checklist">Checklist</string>
+    <string name="guide_mark_complete">Mark lesson complete</string>
+    <string name="guide_completed">Completed</string>
+    <string name="guide_unmark">Mark as not complete</string>
+    <string name="guide_empty">Guide content is unavailable.</string>
+    <string name="guide_offline">Works offline.</string>
+    <string name="guide_completed_count">%1$d of %2$d lessons completed</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">Floating panel</string>
+    <string name="notification_title">DRIP CLIENT V1.7</string>
+    <string name="notification_text">Floating panel is active</string>
+    <string name="notification_action_panel">Panel</string>
+    <string name="notification_action_stop">Stop</string>
+    <string name="overlay_service_description">Shows the DRIP CLIENT bubble and panel above other apps.</string>
+    <string name="overlay_permission_denied">The overlay could not start. Check the overlay permission.</string>
+</resources>
