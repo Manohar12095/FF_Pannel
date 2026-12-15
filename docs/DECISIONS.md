@@ -34,3 +34,7 @@ One line per technical decision that is not spelled out in `docs/`. Newest last.
 15. Phase 5's `backend/scripts/smoke.sh` (curl + jq) is kept as documented; `backend/scripts/smoke.mjs` is the same flow
     in plain Node for Windows/CI, and `backend/scripts/adminCreateEnv.mjs` creates an admin non-interactively for it.
 16. AGP defaults to Build-Tools 34.0.0 and installs it on first build; `compileSdk`/`targetSdk` stay at 35.
+17. Release has no `signingConfig` on purpose: `assembleRelease` produces `app-release-unsigned.apk` for the R8 size
+    gate, and the human adds their own keystore before shipping.
+18. On this slow Windows host the Gradle test worker can miss its 120 s connect window when other tasks build in
+    parallel, so `android/gate.cmd` and `android/build.cmd` pass `--no-parallel --max-workers=1`.

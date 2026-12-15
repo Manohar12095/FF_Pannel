@@ -130,6 +130,8 @@ Android 8–10, Android 12, and Android 14+, plus one tablet or small-screen pho
 | `ForegroundServiceStartNotAllowedException` | Service must be started while the app is visible |
 | Taps near the crosshair ignored (Android 12+) | Crosshair window alpha must be ≤ 0.8 (already enforced in starter) |
 | Backend: SQLite driver | This backend uses Node's built-in `node:sqlite` (Node 22+/26), not `better-sqlite3`; see `docs/DECISIONS.md` §1 |
+| Gradle: test worker "Unable to connect … timeout after 120 s" | Busy machine. Re-run with `--no-parallel --max-workers=1` (the `.cmd` helpers already do) |
+| Release APK is `app-release-unsigned.apk` | Add your own `signingConfig` (`docs/DECISIONS.md` §17); the unsigned APK exists for the R8 size check |
 
 ## Licensing and store notes
 
