@@ -1,0 +1,24 @@
+<!--
+  MERGE INTO the Android Studio template's AndroidManifest.xml. Do NOT replace the template file.
+  1) Permissions go directly under <manifest>.
+  2) <service> goes inside <application>.
+  3) On <application> set android:allowBackup="false" (license data must not be backed up)
+     and, for DEBUG only, a network-security-config that allows cleartext to 10.0.2.2.
+  4) On <activity android:name=".MainActivity"> add android:launchMode="singleTask".
+     Overlay -> app navigation uses an EXPLICIT intent with extra "route"; do not add browsable deep links.
+-->
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+<service
+    android:name=".overlay.OverlayService"
+    android:exported="false"
+    android:foregroundServiceType="specialUse">
+    <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="floating_companion_overlay" />
+</service>

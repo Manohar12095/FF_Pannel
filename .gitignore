@@ -1,0 +1,28 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.keystore
+*.jks
+# Node
+backend/node_modules/
+backend/dist/
+backend/data/
+backend/.env
+backend/*.pem
+# OS / editor
+.DS_Store
+.vscode/
+# Secrets
+*.pem
+.env
+# The receipt *public* key is not a secret; it must ship with the app.
+!android/app/src/main/assets/receipt_public.pem
+# Local gate logs / scratch files
+android/*.log
+android/jstack.txt
+backend/*.log
+backend/data/
