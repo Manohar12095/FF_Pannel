@@ -15,7 +15,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "admin:create": "tsx src/scripts/adminCreate.ts",
-    "db:backup": "tsx src/scripts/dbBackup.ts"
+    "db:backup": "tsx src/scripts/dbBackup.ts",
+    "key:create": "node scripts/createKey.mjs",
+    "key:verify": "node scripts/verifyKey.mjs",
+    "keys:bindings": "node scripts/dbBindings.mjs",
+    "apk:serve": "node scripts/serveApk.mjs ../android/app/build/outputs/apk/debug 8899"
   },
   "dependencies": {
     "cookie-parser": "1.4.7",

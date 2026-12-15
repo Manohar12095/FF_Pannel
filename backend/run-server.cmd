@@ -1,3 +1,5 @@
 @echo off
-cd /d "C:\Users\manoh\Desktop\Temp 3 [Tools]\Temp 3\temp_peoject\ff_pannel\drip-client\backend"
-node dist/index.js
+rem Runs the licence API detached from any terminal (dev helper).
+cd /d "%~dp0"
+set PORT=8787
+node "%~dp0dist\index.js" >> "%~dp0server.log" 2>&1

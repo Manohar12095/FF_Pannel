@@ -48,3 +48,4 @@ One line per technical decision that is not spelled out in `docs/`. Newest last.
     alone takes ~5 min on this host, and it is unchanged between runs.
 22. The training mini-game writes the countdown state once per visible second and moves the smooth progress bar to
     `drawBehind`, so a running session no longer recomposes the whole screen 60 times a second.
+23. Dev-side helpers live in `backend/scripts/` (createKey, verifyKey, serveApk, dbBindings) and use only node built-ins: they let a human mint and verify a key and hand the APK to a phone without a second toolchain. They talk to the running API, never to the database, and are not part of the shipped product.

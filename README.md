@@ -174,6 +174,30 @@ buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8787/api/v1\"")
 Set notification permission and battery optimisation exemptions on aggressive OEMs (Xiaomi/Oppo/Vivo) — see the
 troubleshooting table and `docs/ARCHITECTURE.md` §9.
 
+### 4. Handing a debug APK to a phone
+
+The debug APK is self-contained; it only needs a reachable backend. Two ways to get it onto the device:
+
+```bash
+adb push android/app/build/outputs/apk/debug/app-debug.apk /sdcard/Download/   # then tap it in Files
+npm run apk:serve --prefix backend                                            # or download it over the network
+```
+
+`backend/scripts/serveApk.mjs` serves the APK folder on port 8899 and prints the LAN URL to open in the phone
+browser (same Wi-Fi, port 8899 allowed through the firewall). `adb push` needs no install permission on the phone
+— only tapping the file does.
+
+Dev helpers on the backend (they talk to the running server, never to the database directly):
+
+```bash
+ADMIN_USER=you ADMIN_PASS=... npm run key:create --prefix backend   # mint + print a key, 30d / 2 devices
+ADMIN_USER=you ADMIN_PASS=... npm run key:verify --prefix backend -- DRIP-XXXX-...  # prove a key works
+npm run keys:bindings --prefix backend                              # which devices are bound to which key
+```
+
+`key:verify` activates with a throwaway device id and then clears the binding again, so the key stays unused for
+the real phone.
+
 ---
 
 ## How the licence works
