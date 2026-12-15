@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>DRIP CLIENT · Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">DRIP CLIENT <span>· ADMIN</span></div>
+    <div class="spacer"></div>
+    <div class="who hidden" id="who"></div>
+    <button class="ghost hidden" id="logout" type="button">Sign out</button>
+  </header>
+
+  <main>
+    <!-- ---------------------------------------------------------------- login -->
+    <section class="card hidden" id="login-view">
+      <h1>Admin sign in</h1>
+      <form id="login-form" autocomplete="off">
+        <div class="row">
+          <div class="field">
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" required maxlength="64" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" required maxlength="200" />
+          </div>
+          <div class="field" style="flex: 0 0 auto">
+            <button type="submit" id="login-submit">Sign in</button>
+          </div>
+        </div>
+        <p class="helper">No default credentials. Create the first admin on the server with
+          <span class="mono">npm run admin:create</span>.</p>
+      </form>
+    </section>
+
+    <!-- ------------------------------------------------------------------ app -->
+    <section id="app-view" class="hidden">
+      <div class="stats" id="stats"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="keys" type="button">Keys</button>
+        <button class="tab" data-tab="users" type="button">Users</button>
+        <button class="tab" data-tab="audit" type="button">Audit</button>
+      </div>
+
+      <!-- keys -->
+      <section class="card" id="tab-keys">
+        <div class="row" style="margin-bottom: 12px">
+          <div class="field">
+            <label for="filter-status">Status</label>
+            <select id="filter-status">
+              <option value="">All</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="UNUSED">UNUSED</option>
+              <option value="EXPIRED">EXPIRED</option>
+              <option value="DISABLED">DISABLED</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-q">Search prefix or note</label>
+            <input id="filter-q" placeholder="DRIP-AB12" maxlength="100" />
+          </div>
+          <div class="field" style="flex: 0 0 auto">
+            <button class="ghost" id="filter-apply" type="button">Apply</button>
+          </div>
+          <div class="field" style="flex: 0 0 auto">
+            <button id="open-generate" type="button">Generate keys</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Prefix</th>
+                <th>Status</th>
+                <th>Devices</th>
+                <th>User</th>
+                <th>Expires</th>
+                <th>Created</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="keys-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="keys-page-info"></span>
+          <button class="ghost" id="keys-prev" type="button">Prev</button>
+          <button class="ghost" id="keys-next" type="button">Next</button>
+        </div>
+      </section>
+
+      <!-- users -->
+      <section class="card hidden" id="tab-users">
+        <h2>Authorized users</h2>
+        <form id="user-form" autocomplete="off">
+          <div class="row">
+            <div class="field">
+              <label for="user-name">Display name</label>
+              <input id="user-name" required maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="user-contact">Contact (optional)</label>
+              <input id="user-contact" maxlength="120" />
+            </div>
+            <div class="field">
+              <label for="user-notes">Notes (optional)</label>
+              <input id="user-notes" maxlength="500" />
+            </div>
+            <div class="field" style="flex: 0 0 auto">
+              <button type="submit">Add user</button>
+            </div>
+          </div>
+        </form>
+        <div class="table-wrap" style="margin-top: 12px">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Notes</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- audit -->
+      <section class="card hidden" id="tab-audit">
+        <h2>Audit log</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Admin</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>IP</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="audit-page-info"></span>
+          <button class="ghost" id="audit-prev" type="button">Prev</button>
+          <button class="ghost" id="audit-next" type="button">Next</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ------------------------------------------------------------------ dialogs -->
+  <dialog id="generate-dialog">
+    <h2>Generate license keys</h2>
+    <form id="generate-form" autocomplete="off">
+      <div class="row">
+        <div class="field">
+          <label for="gen-count">How many (1-100)</label>
+          <input id="gen-count" type="number" min="1" max="100" value="1" required />
+        </div>
+        <div class="field">
+          <label for="gen-max-devices">Max devices (1-5)</label>
+          <input id="gen-max-devices" type="number" min="1" max="5" value="1" required />
+        </div>
+      </div>
+      <div class="row" style="margin-top: 10px">
+        <div class="field">
+          <label for="gen-expiry-mode">Expiry</label>
+          <select id="gen-expiry-mode">
+            <option value="none">No expiry</option>
+            <option value="duration">Duration from first activation</option>
+            <option value="date">Fixed date</option>
+          </select>
+        </div>
+        <div class="field hidden" id="gen-duration-field">
+          <label for="gen-duration">Days</label>
+          <input id="gen-duration" type="number" min="1" max="3650" value="30" />
+        </div>
+        <div class="field hidden" id="gen-date-field">
+          <label for="gen-date">Expires at (UTC)</label>
+          <input id="gen-date" type="datetime-local" />
+        </div>
+      </div>
+      <div class="row" style="margin-top: 10px">
+        <div class="field">
+          <label for="gen-user">Bind to user id (optional)</label>
+          <input id="gen-user" type="number" min="1" placeholder="e.g. 3" />
+        </div>
+        <div class="field">
+          <label for="gen-note">Note</label>
+          <input id="gen-note" maxlength="200" />
+        </div>
+      </div>
+      <p class="helper">Full keys are shown once, right after creation. Only a hash and the prefix are stored.</p>
+      <div class="dialog-actions">
+        <button class="ghost" type="button" data-close="generate-dialog">Cancel</button>
+        <button type="submit">Generate</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="result-dialog">
+    <h2>Keys created</h2>
+    <p class="helper">Copy them now. This is the only time they are shown.</p>
+    <div class="keys-out" id="result-keys"></div>
+    <div class="dialog-actions">
+      <button class="ghost" type="button" id="copy-keys">Copy all</button>
+      <button type="button" data-close="result-dialog">Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="detail-dialog">
+    <h2>Key detail</h2>
+    <div id="detail-body"></div>
+    <div class="dialog-actions">
+      <button class="ghost" type="button" data-close="detail-dialog">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
